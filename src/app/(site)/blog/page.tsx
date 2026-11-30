@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PostGrid } from "@/components/post-card";
 import { getPublishedPosts } from "@/lib/posts";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const metadata: Metadata = { title: "All articles", description: "Every biotin review and hair care guide on the site." };
 
 export default async function BlogPage() {

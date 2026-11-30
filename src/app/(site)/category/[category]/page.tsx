@@ -4,7 +4,7 @@ import { PostGrid } from "@/components/post-card";
 import { categories, isCategory } from "@/lib/categories";
 import { getPublishedPosts } from "@/lib/posts";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const dynamicParams = false;
 
 export function generateStaticParams() {

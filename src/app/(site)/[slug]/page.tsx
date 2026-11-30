@@ -7,7 +7,7 @@ import { PostGrid } from "@/components/post-card";
 import { categories, isCategory } from "@/lib/categories";
 import { getPost, getPublishedPosts, readingMinutes } from "@/lib/posts";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   return (await getPublishedPosts()).map((p) => ({ slug: p.slug }));
