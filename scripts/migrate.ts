@@ -14,6 +14,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/neon-http/migrator";
 import { db, schema } from "../src/db";
 import { readPostFiles } from "../src/lib/posts";
+import { scoreAll } from "../src/lib/admin/seo";
 import { categories } from "../src/lib/categories";
 import uploads from "../src/lib/uploads-manifest.json";
 
@@ -52,6 +53,7 @@ async function main() {
   if (count === 0) {
     await db.insert(schema.post).values(posts).onConflictDoNothing({ target: schema.post.slug });
     console.log(`[db] Fresh database: imported ${posts.length} posts from content/posts.`);
+    await scoreUnscored();
     return;
   }
   // Posts imported before the SEO fields existed get the SEO-optimized version once.
@@ -69,12 +71,30 @@ async function main() {
         secondaryKeywords: p.secondaryKeywords,
         seoTitle: p.seoTitle,
         seoDescription: p.seoDescription,
+        updatedAt: p.updatedAt,
+        seoScore: null,
       })
       .where(and(eq(schema.post.slug, p.slug), isNull(schema.post.focusKeyword)))
       .returning({ slug: schema.post.slug });
     upgraded += res.length;
   }
   console.log(`[db] post table has ${count} rows; not seeding.${upgraded ? ` Added SEO fields to ${upgraded} posts.` : ""}`);
+  await scoreUnscored();
+}
+
+/** Fills in the cached Rank Math score for posts that don't have one yet. */
+async function scoreUnscored() {
+  if (!db) return;
+  const all = await db.select().from(schema.post);
+  if (!all.some((p) => p.seoScore == null)) return;
+  const scores = scoreAll(all);
+  let n = 0;
+  for (const p of all) {
+    if (p.seoScore != null) continue;
+    await db.update(schema.post).set({ seoScore: scores[p.slug].score }).where(eq(schema.post.slug, p.slug));
+    n++;
+  }
+  console.log(`[db] Scored ${n} posts with the Rank Math checks.`);
 }
 
 main().catch((e) => {
