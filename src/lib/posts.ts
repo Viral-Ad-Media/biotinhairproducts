@@ -3,18 +3,9 @@ import path from "node:path";
 import matter from "gray-matter";
 import { and, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
+import type { PostRow } from "@/db/schema";
 
-export type Post = {
-  slug: string;
-  title: string;
-  excerpt: string;
-  content: string;
-  category: string;
-  coverImage: string | null;
-  status: "draft" | "published";
-  publishedAt: Date;
-  updatedAt: Date;
-};
+export type Post = Omit<PostRow, "authorId" | "seoScore"> & { authorId?: string | null; seoScore?: number | null };
 
 const CONTENT_DIR = path.join(process.cwd(), "content", "posts");
 
@@ -31,6 +22,13 @@ export async function readPostFiles(): Promise<Post[]> {
         content: content.trim(),
         category: String(data.category),
         coverImage: data.coverImage ? String(data.coverImage) : null,
+        coverImageAlt: data.coverImageAlt ? String(data.coverImageAlt) : null,
+        tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+        focusKeyword: data.focusKeyword ? String(data.focusKeyword) : null,
+        secondaryKeywords: Array.isArray(data.secondaryKeywords) ? data.secondaryKeywords.map(String) : [],
+        seoTitle: data.seoTitle ? String(data.seoTitle) : null,
+        seoDescription: data.seoDescription ? String(data.seoDescription) : null,
+        showToc: data.showToc !== false,
         status: "published" as const,
         publishedAt: new Date(data.publishedAt),
         updatedAt: new Date(data.updatedAt ?? data.publishedAt),
@@ -82,11 +80,6 @@ export async function getPost(slug: string, { includeDrafts = false } = {}): Pro
     },
     fromFiles,
   );
-}
-
-export async function getAllPostsForAdmin(): Promise<Post[]> {
-  if (!db) return [];
-  return db.select().from(schema.post).orderBy(desc(schema.post.publishedAt));
 }
 
 export function readingMinutes(markdown: string) {
