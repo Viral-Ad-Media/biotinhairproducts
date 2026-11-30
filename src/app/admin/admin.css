@@ -385,3 +385,15 @@ p.submit { padding: 1.5em 0; margin: 5px 0 0; }
 .wp-login .message, .wp-login #login_error { border-left: 4px solid #72aee6; padding: 12px; margin: 20px 0 0; background: #fff; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04); word-wrap: break-word; }
 .wp-login #login_error { border-left-color: var(--wp-red); }
 .wp-login .clear { clear: both; }
+
+/* Settings, menus and widgets screens */
+.wp-admin .alignright { float: right; } .wp-admin .alignleft { float: left; }
+.wp-admin .nav-tab-wrapper { border-bottom: 1px solid #c3c4c7; margin: 0 0 16px; padding-top: 9px; }
+.wp-admin .nav-tab { float: none; display: inline-block; border: 1px solid #c3c4c7; border-bottom: none; margin-left: .5em; padding: 5px 10px; font-size: 14px; line-height: 1.71428571; font-weight: 600; background: #dcdcde; color: #50575e; text-decoration: none; margin-bottom: -1px; }
+.wp-admin .nav-tab-active, .wp-admin .nav-tab-active:hover { border-bottom: 1px solid #f0f0f1; background: #f0f0f1; color: #000; }
+.wp-admin .menu-item-bar { background: #f6f7f7; border: 1px solid #dcdcde; padding: 10px 12px; margin-bottom: 8px; display: grid; gap: 8px; }
+.wp-admin .menu-item-bar .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.wp-admin .menu-item-bar input[type=text] { flex: 1 1 180px; }
+.wp-admin .widget-card { background: #fff; border: 1px solid #c3c4c7; margin-bottom: 10px; }
+.wp-admin .widget-card > header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #f6f7f7; border-bottom: 1px solid #dcdcde; font-weight: 600; }
+.wp-admin .widget-card > div { padding: 12px; display: grid; gap: 8px; }

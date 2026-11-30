@@ -56,7 +56,9 @@ export async function savePost(originalSlug: string | null, _prev: PostFormState
 
   if (!v.title) return { error: "Add a title." };
   if (!v.slug || RESERVED_SLUGS.has(v.slug)) return { error: `"${v.slug}" can't be used as a permalink. Pick another.` };
-  if (!(await getCategories()).some((c) => c.slug === v.category)) return { error: "Pick a category." };
+  const cats = await getCategories();
+  if (!v.category && intent === "draft") v.category = cats[0]?.slug ?? "";
+  if (!cats.some((c) => c.slug === v.category)) return { error: "Pick a category." };
   if (v.coverImage && !/^(\/|https:\/\/)/.test(v.coverImage)) return { error: "The featured image must be a /uploads/... path or an https URL." };
   if (Number.isNaN(v.publishedAt.getTime())) return { error: "Invalid publish date." };
 

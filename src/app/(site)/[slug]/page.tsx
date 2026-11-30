@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/blog/article-body";
-import type { AffiliateProduct } from "@/components/blog/affiliate-product-card";
 import { CategoryChip } from "@/components/blog/category-chip";
 import { CoverImage } from "@/components/blog/cover-image";
 import { categoryName } from "@/components/blog/category-style";
@@ -10,9 +9,15 @@ import { extractToc, hasAffiliateContent, parseContent } from "@/components/blog
 import { longDate } from "@/components/blog/format";
 import { ReadingProgress } from "@/components/blog/reading-progress";
 import { MobileTableOfContents, TableOfContents } from "@/components/blog/table-of-contents";
+import { Comments } from "@/components/comments";
 import { PostGrid, PostListItem } from "@/components/post-card";
+import { WidgetList } from "@/components/widget-area";
+import { getOptions } from "@/lib/options";
+import { getPublishedPage, type PageRow } from "@/lib/pages";
 import { getPost, getPublishedPosts, readingMinutes, type Post } from "@/lib/posts";
+import { getProductsMap } from "@/lib/products";
 import { site } from "@/lib/site";
+import { getWidgets } from "@/lib/site-options";
 
 export const revalidate = 3600;
 
@@ -30,14 +35,27 @@ export async function generateStaticParams() {
   return (await getPublishedPosts()).map((p) => ({ slug: p.slug }));
 }
 
+/** Rank Math's "Single post title" template from SEO → Titles & Meta. */
+async function seoTitleFor(title: string, seoTitle: string | null | undefined, category?: string) {
+  if (seoTitle) return seoTitle;
+  const o = await getOptions();
+  return o.seo_title_template.replace(/%title%/g, title).replace(/%sitename%/g, o.blogname).replace(/%category%/g, category ? categoryName(category) : "").replace(/\s*\|\s*$/, "").trim();
+}
+
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
-  const post = await getPost((await params).slug);
-  if (!post) return {};
+  const slug = (await params).slug;
+  const post = await getPost(slug);
+  if (!post) {
+    const page = await getPublishedPage(slug);
+    if (!page) return {};
+    const description = page.seoDescription || page.content.replace(/[#*_>\[\]()!`]/g, "").replace(/\s+/g, " ").slice(0, 155);
+    return { title: { absolute: await seoTitleFor(page.title, page.seoTitle) }, description, alternates: { canonical: `/${page.slug}` } };
+  }
   const x = extras(post);
-  const title = x.seoTitle || post.title;
+  const title = await seoTitleFor(post.title, x.seoTitle, post.category);
   const description = x.seoDescription || post.excerpt;
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `/${post.slug}` },
     openGraph: {
@@ -53,8 +71,13 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
 }
 
 export default async function PostPage({ params }: PageProps<"/[slug]">) {
-  const post = await getPost((await params).slug);
-  if (!post) notFound();
+  const slug = (await params).slug;
+  const post = await getPost(slug);
+  if (!post) {
+    const page = await getPublishedPage(slug);
+    if (!page) notFound();
+    return <StaticPage page={page} />;
+  }
   const x = extras(post);
 
   const [sameCategory, latest] = await Promise.all([
@@ -65,8 +88,8 @@ export default async function PostPage({ params }: PageProps<"/[slug]">) {
   const related = [...others, ...latest.filter((p) => p.slug !== post.slug && p.category !== post.category)].slice(0, 3);
   const sidebarPicks = others.slice(0, 3);
 
-  // Affiliate products for [product id="..."] shortcodes. Wire the admin panel's getProductsMap() in here.
-  const products: Record<string, AffiliateProduct> = {};
+  // Affiliate products for [product id="..."] shortcodes, from Affiliate Products in the admin.
+  const [products, afterPost] = await Promise.all([getProductsMap(), getWidgets("after-post")]);
 
   const blocks = parseContent(post.content);
   const toc = x.showToc === false ? [] : extractToc(blocks);
@@ -171,7 +194,13 @@ export default async function PostPage({ params }: PageProps<"/[slug]">) {
               scalp problems, talk to a doctor or dermatologist.
             </p>
 
-            {/* Comments: place the admin panel's <Comments slug={post.slug} /> here. */}
+            {afterPost.length > 0 && (
+              <div className="mt-12">
+                <WidgetList widgets={afterPost} />
+              </div>
+            )}
+
+            <Comments slug={post.slug} />
           </div>
         </div>
 
@@ -208,6 +237,19 @@ export default async function PostPage({ params }: PageProps<"/[slug]">) {
           </div>
         </section>
       )}
+    </article>
+  );
+}
+
+/** A WordPress-style Page (Pages in the admin), served at /<slug> when no post has that slug. */
+async function StaticPage({ page }: { page: PageRow }) {
+  const products = await getProductsMap();
+  return (
+    <article className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
+      <h1 className="font-serif text-4xl leading-tight text-ink text-balance sm:text-5xl">{page.title}</h1>
+      <div className="mt-10">
+        <ArticleBody content={page.content} products={products} />
+      </div>
     </article>
   );
 }
