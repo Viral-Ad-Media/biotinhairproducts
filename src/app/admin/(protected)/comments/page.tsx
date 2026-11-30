@@ -79,7 +79,7 @@ export default async function CommentsPage({ searchParams }: PageProps<"/admin/c
           </div>
           <div className="tablenav-pages">{rows.length} items</div>
         </div>
-        <table className="wp-list-table widefat fixed striped comments">
+        <table className="wp-list-table widefat striped comments">
           <thead>
             <tr>
               <td className="check-column"><SelectAll form="comments-form" name="comment" /></td>

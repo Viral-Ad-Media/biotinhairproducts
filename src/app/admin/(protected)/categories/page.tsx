@@ -55,7 +55,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
             </div>
             <div className="tablenav-pages">{cats.length} items</div>
           </div>
-          <table className="wp-list-table widefat fixed striped">
+          <table className="wp-list-table widefat striped">
             <thead>
               <tr>
                 <td className="check-column"><SelectAll form="cat-form" name="cat" /></td>

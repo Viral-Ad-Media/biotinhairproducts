@@ -124,7 +124,7 @@ export default async function PostsPage({ searchParams }: PageProps<"/admin/post
           pagination={<Pagination total={rows.length} page={page} perPage={perPage} href={(p) => withParams("/admin/posts", params, { paged: p })} />}
         />
 
-        <table className="wp-list-table widefat fixed striped table-view-list posts">
+        <table className="wp-list-table widefat striped table-view-list posts">
           <thead>
             <tr>
               <td className="check-column">

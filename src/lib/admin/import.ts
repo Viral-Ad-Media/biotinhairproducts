@@ -184,7 +184,11 @@ export function parseJsonExport(raw: string) {
     posts: revive<Record<string, unknown>>(data.posts, ["publishedAt", "updatedAt"]),
     pages: revive<Record<string, unknown>>(data.pages, ["publishedAt", "updatedAt"]),
     categories: arr<Record<string, unknown>>(data.categories),
-    comments: revive<Record<string, unknown>>(data.comments, ["createdAt"]).map(({ id: _id, ...c }) => c),
+    comments: revive<Record<string, unknown>>(data.comments, ["createdAt"]).map((c) => {
+      const { id, ...rest } = c;
+      void id;
+      return rest;
+    }),
     products: revive<Record<string, unknown>>(data.products, ["createdAt", "updatedAt"]),
     redirects: arr<Record<string, unknown>>(data.redirects),
     media: arr<Record<string, unknown>>(data.media),

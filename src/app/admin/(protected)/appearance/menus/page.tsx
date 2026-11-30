@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getCategories } from "@/lib/categories";
@@ -25,8 +26,8 @@ export default async function MenusPage({ searchParams }: PageProps<"/admin/appe
     <div className="wrap">
       <h1>Menus</h1>
       <nav className="nav-tab-wrapper">
-        <a href="/admin/appearance/menus?menu=header" className={`nav-tab ${location === "header" ? "nav-tab-active" : ""}`}>Header menu</a>
-        <a href="/admin/appearance/menus?menu=footer" className={`nav-tab ${location === "footer" ? "nav-tab-active" : ""}`}>Footer menu</a>
+        <Link href="/admin/appearance/menus?menu=header" className={`nav-tab ${location === "header" ? "nav-tab-active" : ""}`}>Header menu</Link>
+        <Link href="/admin/appearance/menus?menu=footer" className={`nav-tab ${location === "footer" ? "nav-tab-active" : ""}`}>Footer menu</Link>
       </nav>
       <MenuEditor
         key={location}

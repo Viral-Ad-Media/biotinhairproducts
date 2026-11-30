@@ -113,7 +113,7 @@ export function MediaLibrary({ items, initialMode, search }: { items: MediaItem[
           ))}
         </ul>
       ) : (
-        <table className="wp-list-table widefat fixed striped">
+        <table className="wp-list-table widefat striped">
           <thead>
             <tr>
               <th style={{ width: 80 }}>File</th>

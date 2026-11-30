@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { deleteMedia, saveEditedImage, updateMedia, type MediaItem } from "../actions";
 
 type Crop = { x: number; y: number; w: number; h: number }; // fractions of the (rotated) image
@@ -122,8 +122,6 @@ function ImageEditor({ item, onCancel, onSaved }: { item: MediaItem; onCancel: (
   const [scaleW, setScaleW] = useState<number | "">("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [preview, setPreview] = useState<string>("");
-  const baseRef = useRef<HTMLCanvasElement | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -136,8 +134,8 @@ function ImageEditor({ item, onCancel, onSaved }: { item: MediaItem; onCancel: (
   }, [item]);
 
   // Draw the rotated/flipped full image into a base canvas.
-  useEffect(() => {
-    if (!img) return;
+  const { base, preview, tainted } = useMemo(() => {
+    if (!img) return { base: null, preview: "", tainted: false };
     const swap = rotation % 180 !== 0;
     const c = document.createElement("canvas");
     c.width = swap ? img.naturalHeight : img.naturalWidth;
@@ -147,16 +145,21 @@ function ImageEditor({ item, onCancel, onSaved }: { item: MediaItem; onCancel: (
     ctx.rotate((rotation * Math.PI) / 180);
     ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
     ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
-    baseRef.current = c;
     try {
-      setPreview(c.toDataURL("image/png"));
+      return { base: c, preview: c.toDataURL("image/png"), tainted: false };
     } catch {
-      setError("This image is hosted on another site that doesn't allow editing. Download it and upload it to the library first.");
+      return { base: null, preview: "", tainted: true };
     }
-    setCrop(null);
   }, [img, rotation, flipH, flipV]);
 
-  const base = baseRef.current;
+  // A new rotation or flip clears the crop selection.
+  const transform = `${rotation}|${flipH}|${flipV}`;
+  const [lastTransform, setLastTransform] = useState(transform);
+  if (transform !== lastTransform) {
+    setLastTransform(transform);
+    setCrop(null);
+  }
+  const shownError = error ?? (tainted ? "This image is hosted on another site that doesn't allow editing. Download it and upload it to the library first." : null);
   const outW = base ? Math.round((crop?.w ?? 1) * base.width) : 0;
   const outH = base ? Math.round((crop?.h ?? 1) * base.height) : 0;
   const finalW = scaleW && scaleW < outW ? scaleW : outW;
@@ -207,7 +210,7 @@ function ImageEditor({ item, onCancel, onSaved }: { item: MediaItem; onCancel: (
 
   return (
     <div className="postbox" style={{ padding: 12 }}>
-      {error && <div className="notice notice-error"><p>{error}</p></div>}
+      {shownError && <div className="notice notice-error"><p>{shownError}</p></div>}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
         <button type="button" className="button" onClick={() => setRotation((r) => (r + 270) % 360)}>⟲ Rotate left</button>
         <button type="button" className="button" onClick={() => setRotation((r) => (r + 90) % 360)}>⟳ Rotate right</button>

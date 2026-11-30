@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArticleBody } from "@/components/blog/article-body";
 import type { AffiliateProduct } from "@/components/blog/affiliate-product-card";
 import { analyzeSeo, countWords, plainText } from "@/lib/seo/analyze";
@@ -10,6 +10,15 @@ import { listProductsForPicker } from "../(protected)/products/actions";
 import { Icon } from "./icons";
 import { MediaModal } from "./media-modal";
 import { RankMathPanel, type SeoFields } from "./rank-math-panel";
+
+const noopSubscribe = () => () => {};
+const readLocalDraft = () => {
+  try {
+    return localStorage.getItem("wp-new-post-draft");
+  } catch {
+    return null;
+  }
+};
 
 export type EditorPost = {
   slug: string;
@@ -153,22 +162,30 @@ export function PostEditor(props: Props) {
       localStorage.setItem("wp-new-post-draft", JSON.stringify({ title, content, excerpt }));
     } catch {}
   }, [post, dirty, title, content, excerpt]);
-  const [localDraft, setLocalDraft] = useState<{ title: string; content: string; excerpt: string } | null>(null);
-  useEffect(() => {
-    if (post) return;
+  // A draft left in this browser by an earlier, unsaved new post.
+  const rawDraft = useSyncExternalStore(noopSubscribe, () => (post ? null : readLocalDraft()), () => null);
+  const [draftUsed, setDraftUsed] = useState(false);
+  const localDraft = useMemo(() => {
+    if (draftUsed || !rawDraft) return null;
     try {
-      const d = JSON.parse(localStorage.getItem("wp-new-post-draft") ?? "null");
-      if (d?.content || d?.title) setLocalDraft(d);
-    } catch {}
-  }, [post]);
-
-  useEffect(() => {
-    if (state.message) {
-      setDirty(false);
-      try {
-        localStorage.removeItem("wp-new-post-draft");
-      } catch {}
+      const d = JSON.parse(rawDraft) as { title: string; content: string; excerpt: string } | null;
+      return d?.content || d?.title ? d : null;
+    } catch {
+      return null;
     }
+  }, [rawDraft, draftUsed]);
+
+  // After a save, the form is clean again and the browser draft is no longer needed.
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
+    if (state.message) setDirty(false);
+  }
+  useEffect(() => {
+    if (!state.message) return;
+    try {
+      localStorage.removeItem("wp-new-post-draft");
+    } catch {}
   }, [state]);
 
   // Warn before leaving with unsaved changes.
@@ -266,7 +283,7 @@ export function PostEditor(props: Props) {
                 setTitle(localDraft.title);
                 setContentState(localDraft.content);
                 setExcerpt(localDraft.excerpt);
-                setLocalDraft(null);
+                setDraftUsed(true);
                 setDirty(true);
               }}
             >

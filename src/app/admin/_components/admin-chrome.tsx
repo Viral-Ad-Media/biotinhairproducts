@@ -2,9 +2,28 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Icon, type IconName } from "./icons";
+
+// The collapsed-menu setting lives in localStorage, like WordPress's user setting.
+const FOLD_KEY = "wp-admin-folded";
+const FOLD_EVENT = "wp-admin-fold";
+const readFold = () => {
+  try {
+    return localStorage.getItem(FOLD_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+const subscribeFold = (cb: () => void) => {
+  window.addEventListener(FOLD_EVENT, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(FOLD_EVENT, cb);
+    window.removeEventListener("storage", cb);
+  };
+};
 
 export type MenuEntry = { href: string; label: string; icon: IconName; badge?: number; sub?: { href: string; label: string }[] };
 
@@ -31,23 +50,20 @@ export function AdminChrome({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [folded, setFolded] = useState(false);
+  const folded = useSyncExternalStore(subscribeFold, readFold, () => false);
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    try {
-      setFolded(localStorage.getItem("wp-admin-folded") === "1");
-    } catch {}
-  }, []);
-  useEffect(() => setMobileOpen(false), [pathname]);
+  // Close the mobile menu after navigating.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setMobileOpen(false);
+  }
 
   const toggleFold = () => {
-    setFolded((f) => {
-      try {
-        localStorage.setItem("wp-admin-folded", f ? "0" : "1");
-      } catch {}
-      return !f;
-    });
+    try {
+      localStorage.setItem(FOLD_KEY, folded ? "0" : "1");
+    } catch {}
+    window.dispatchEvent(new Event(FOLD_EVENT));
   };
   const signOut = async () => {
     await authClient.signOut();

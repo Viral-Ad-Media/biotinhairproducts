@@ -38,7 +38,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
           </div>
           <div className="tablenav-pages">{products.length} items</div>
         </div>
-        <table className="wp-list-table widefat fixed striped">
+        <table className="wp-list-table widefat striped">
           <thead>
             <tr>
               <td className="check-column"><SelectAll form="products-form" name="product" /></td>

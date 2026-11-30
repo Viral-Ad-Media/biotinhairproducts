@@ -43,7 +43,7 @@ export default async function PagesList({ searchParams }: PageProps<"/admin/page
           </div>
           <div className="tablenav-pages">{rows.length} items</div>
         </div>
-        <table className="wp-list-table widefat fixed striped">
+        <table className="wp-list-table widefat striped">
           <thead>
             <tr>
               <td className="check-column"><SelectAll form="pages-form" name="page" /></td>

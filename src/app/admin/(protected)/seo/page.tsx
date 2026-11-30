@@ -36,7 +36,7 @@ export default async function SeoAnalyzer({ searchParams }: PageProps<"/admin/se
         <div className="postbox" style={{ margin: 0 }}>
           <div className="inside" style={{ textAlign: "center" }}>
             <p className="description">Average score</p>
-            <div style={{ transform: "scale(1.6)", margin: "14px 0 8px" }}><ScoreBadge score={rows.length ? avg : null} /></div>
+            <p style={{ fontSize: 28, margin: "6px 0", fontWeight: 600, color: avg >= min ? "#10ac84" : avg >= 50 ? "#e0a800" : "#ed5e5e" }}>{rows.length ? `${avg} / 100` : "—"}</p>
           </div>
         </div>
         <div className="postbox" style={{ margin: 0 }}>
@@ -56,7 +56,7 @@ export default async function SeoAnalyzer({ searchParams }: PageProps<"/admin/se
       <div className="tablenav top">
         <div className="actions">
           <ul className="subsubsub" style={{ margin: 0 }}>
-            <li><Link href="/admin/seo" className={sp.filter !== "bad" ? "current" : ""}>All <span className="count">({rows.length})</span></Link> |</li>
+            <li><Link href="/admin/seo" className={sp.filter !== "bad" ? "current" : ""}>All <span className="count">({rows.length})</span></Link></li>
             <li><Link href="/admin/seo?filter=bad" className={sp.filter === "bad" ? "current" : ""}>Under {min} <span className="count">({rows.length - good})</span></Link></li>
           </ul>
         </div>
@@ -67,7 +67,7 @@ export default async function SeoAnalyzer({ searchParams }: PageProps<"/admin/se
         )}
       </div>
 
-      <table className="wp-list-table widefat fixed striped">
+      <table className="wp-list-table widefat striped">
         <thead>
           <tr>
             <th className="column-title" style={{ width: "30%" }}>Post</th>

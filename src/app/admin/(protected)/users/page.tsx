@@ -34,7 +34,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
         <li><Link href="/admin/users" className={!sp.role ? "current" : ""}>All <span className="count">({users.length})</span></Link></li>
         {roles.filter((r) => counts[r]).map((r) => (
           <li key={r}>
-            {" | "}<Link href={`/admin/users?role=${r}`} className={sp.role === r ? "current" : ""}>{roleLabels[r]} <span className="count">({counts[r]})</span></Link>
+            <Link href={`/admin/users?role=${r}`} className={sp.role === r ? "current" : ""}>{roleLabels[r]} <span className="count">({counts[r]})</span></Link>
           </li>
         ))}
       </ul>
@@ -57,7 +57,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
           </div>
           <div className="tablenav-pages">{shown.length} items</div>
         </div>
-        <table className="wp-list-table widefat fixed striped users">
+        <table className="wp-list-table widefat striped users">
           <thead>
             <tr>
               <td className="check-column"><SelectAll form="users-form" name="users" /></td>

@@ -38,7 +38,7 @@ export async function saveRedirect(id: number | null, form: FormData) {
   }
   clearRedirectCache();
   revalidatePath("/admin/tools/redirects");
-  go("notice", id ? "Redirect updated." : "Redirect added.");
+  go("notice", `${id ? "Redirect updated" : "Redirect added"}. It goes live on the site within a minute.`);
 }
 
 export async function bulkRedirects(form: FormData) {
