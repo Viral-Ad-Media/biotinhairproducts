@@ -57,6 +57,8 @@ const legacy: Record<string, string> = {
 
 const nextConfig: NextConfig = {
   trailingSlash: false,
+  // Uploads up to 4 MB (and import files) go through server actions; bigger files go straight to Vercel Blob.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   turbopack: {
     rules: {
       "*.css": {

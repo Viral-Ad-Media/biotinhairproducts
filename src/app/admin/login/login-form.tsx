@@ -1,10 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-
-const input = "mt-1 w-full rounded-lg border border-black/15 px-3 py-2 focus:border-brand-500 focus:outline-none";
 
 export function LoginForm() {
   const router = useRouter();
@@ -21,37 +20,52 @@ export function LoginForm() {
     const password = String(f.get("password"));
     const res =
       mode === "signin"
-        ? await authClient.signIn.email({ email, password })
-        : await authClient.signUp.email({ email, password, name: String(f.get("name") || email) });
+        ? await authClient.signIn.email({ email, password, rememberMe: f.get("rememberme") === "1" })
+        : await authClient.signUp.email({ email, password, name: String(f.get("name") || email.split("@")[0]) });
     setPending(false);
-    if (res.error) return setError(res.error.message ?? "Something went wrong.");
+    if (res.error) return setError(mode === "signin" && res.error.status === 401 ? "The email or password you entered is incorrect." : res.error.message ?? "Something went wrong.");
     router.replace("/admin");
     router.refresh();
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-8 space-y-4">
-      {mode === "signup" && (
-        <label className="block text-sm font-medium">
-          Name
-          <input name="name" className={input} autoComplete="name" />
-        </label>
-      )}
-      <label className="block text-sm font-medium">
-        Email
-        <input name="email" type="email" required className={input} autoComplete="email" />
-      </label>
-      <label className="block text-sm font-medium">
-        Password
-        <input name="password" type="password" required minLength={10} className={input} autoComplete={mode === "signin" ? "current-password" : "new-password"} />
-      </label>
-      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      <button disabled={pending} className="w-full rounded-full bg-brand-500 px-6 py-3 font-medium text-white hover:bg-brand-600 disabled:opacity-60">
-        {pending ? "Please wait…" : mode === "signin" ? "Sign in" : "Create admin account"}
-      </button>
-      <button type="button" onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="w-full text-sm text-brand-600 hover:underline">
-        {mode === "signin" ? "First time? Create your admin account" : "Already have an account? Sign in"}
-      </button>
-    </form>
+    <>
+      {mode === "signup" && <p className="message">Only the emails in ADMIN_EMAILS can register here. Everyone else is added from Users → Add New.</p>}
+      {error && <div id="login_error"><strong>Error:</strong> {error}</div>}
+      <form onSubmit={onSubmit} name="loginform">
+        {mode === "signup" && (
+          <p>
+            <label htmlFor="user_name">Name</label>
+            <input id="user_name" name="name" type="text" autoComplete="name" />
+          </p>
+        )}
+        <p>
+          <label htmlFor="user_login">Email Address</label>
+          <input id="user_login" name="email" type="email" required autoComplete="email" />
+        </p>
+        <p>
+          <label htmlFor="user_pass">Password</label>
+          <input id="user_pass" name="password" type="password" required minLength={mode === "signup" ? 10 : undefined} autoComplete={mode === "signin" ? "current-password" : "new-password"} />
+        </p>
+        {mode === "signin" && (
+          <p className="forgetmenot">
+            <label><input name="rememberme" type="checkbox" value="1" defaultChecked /> Remember Me</label>
+          </p>
+        )}
+        <p className="submit" style={{ padding: 0, margin: 0 }}>
+          <button className="button button-primary button-large" disabled={pending}>
+            {pending ? "Please wait…" : mode === "signin" ? "Log In" : "Register"}
+          </button>
+        </p>
+        <div className="clear" />
+      </form>
+      <p id="nav">
+        <button type="button" onClick={() => (setMode(mode === "signin" ? "signup" : "signin"), setError(null))} style={{ background: "none", border: 0, padding: 0, color: "#50575e", cursor: "pointer", font: "inherit" }}>
+          {mode === "signin" ? "Register" : "Log in"}
+        </button>
+        {" | "}
+        <Link href="/admin/lost-password">Lost your password?</Link>
+      </p>
+    </>
   );
 }

@@ -5,7 +5,15 @@ Rebuild of biotinhairproducts.com (formerly WordPress) with Next.js 16, Tailwind
 ## What's here
 
 - **Public site:** home, 17 articles at `/<slug>`, category pages at `/category/<slug>`, `/blog`, sitemap and robots.
-- **Admin:** `/admin` (Better Auth email + password). Only emails listed in `ADMIN_EMAILS` can create an account. Admins can create, edit, draft and delete posts (Markdown).
+- **Admin:** `/admin` is a WordPress-style dashboard (Better Auth email + password). Emails listed in `ADMIN_EMAILS` can register and are always Administrators; everyone else is added from Users → Add New with a WordPress role (Administrator, Editor, Author, Contributor, Subscriber). It includes:
+  - Posts with a classic editor, revisions, autosave, bulk edits, categories and tags
+  - A Rank Math-style SEO panel with a live 0–100 score. Posts can't be published under the minimum score (80 by default, set in Rank Math SEO → Titles & Meta). Rank Math SEO → SEO Analyzer lists every post's score and what to fix.
+  - Media library (crop, rotate, scale), Pages, Comments with moderation
+  - Affiliate products with an image, link and a card designer, inserted with `[product id="N"]`
+  - Appearance → Menus and Widgets for the header, footer and the box after each post
+  - Tools → Redirections (301/302/307/410), Import (WordPress WXR or this site's JSON) and Export
+  - Settings → General, Reading and Discussion, plus "Lost your password?" (needs `RESEND_API_KEY` and `EMAIL_FROM`)
+- **SEO audit:** `npx tsx scripts/seo-audit.ts --verbose` scores `content/posts` with the same checks as the editor.
 - **Content:** starter posts live in `content/posts/*.md`. With a database, they're imported once by `npm run db:seed` and then edited in `/admin`. Without `DATABASE_URL`, the site serves the Markdown files directly (handy for previews).
 - **Images:** `public/uploads/` holds the original uploads recovered from the old site, each checked to be a real image with no embedded code. Old `/wp-content/uploads/...` links redirect here.
 - **Redirects:** old WordPress URLs (dated permalinks, duplicate posts, categories, tags) 301 to the new pages in `next.config.ts`. Any `*.php` request goes to the home page.
@@ -20,7 +28,7 @@ npm run db:seed              # import the posts in content/posts
 npm run dev
 ```
 
-Then open `/admin/login`, choose "Create your admin account" with an email from `ADMIN_EMAILS`, and sign in.
+Then open `/admin/login`, choose "Register" with an email from `ADMIN_EMAILS`, and sign in.
 
 Note: the drizzle-kit and seed scripts read `.env` (via dotenv); copy your values there too, or export them in your shell.
 
