@@ -1,7 +1,9 @@
 import Link from "next/link";
+import SiteLayout from "./(site)/layout";
 
 export default function NotFound() {
   return (
+    <SiteLayout>
     <div className="mx-auto max-w-xl px-4 py-24 text-center">
       <h1 className="font-serif text-4xl text-ink">Page not found</h1>
       <p className="mt-3 text-muted">That page may have moved when we rebuilt the site.</p>
@@ -9,5 +11,6 @@ export default function NotFound() {
         Browse all articles
       </Link>
     </div>
+    </SiteLayout>
   );
 }

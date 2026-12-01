@@ -1,10 +1,11 @@
-import { PostForm } from "../../post-form";
+import type { Metadata } from "next";
+import { PostEditor } from "../../../_components/post-editor";
+import { pageGuard } from "../../../_components/ui";
+import { editorProps } from "../editor-props";
 
-export default function NewPostPage() {
-  return (
-    <>
-      <h1 className="mb-6 font-serif text-2xl">New post</h1>
-      <PostForm />
-    </>
-  );
+export const metadata: Metadata = { title: "Add New Post" };
+
+export default async function NewPostPage() {
+  const session = await pageGuard("edit_posts");
+  return <PostEditor {...await editorProps(session, null)} />;
 }
