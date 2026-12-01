@@ -3,7 +3,7 @@ import { BlogHero, CategoryNav, RankedReviews, SectionHeading, StartHere, TopicT
 import { PostGrid } from "@/components/post-card";
 import { getPublishedPosts } from "@/lib/posts";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const metadata: Metadata = {
   title: "Blog: biotin reviews and hair care guides",
   description: "Every biotin shampoo review and hair care guide on the site, from what biotin can do to where to buy it.",

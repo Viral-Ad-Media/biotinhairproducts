@@ -19,7 +19,7 @@ import { getProductsMap } from "@/lib/products";
 import { site } from "@/lib/site";
 import { getWidgets } from "@/lib/site-options";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 /** Fields the admin panel adds to posts. Read as optional so this page works with or without them. */
 type PostExtras = {
