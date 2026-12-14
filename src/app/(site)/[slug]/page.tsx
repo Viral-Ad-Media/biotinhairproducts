@@ -64,7 +64,8 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
       description,
       publishedTime: post.publishedAt.toISOString(),
       modifiedTime: post.updatedAt.toISOString(),
-      images: post.coverImage ? [post.coverImage] : undefined,
+      // Without a cover, fall back to the site-wide share image (a page-level openGraph replaces the root one).
+      images: post.coverImage ? [post.coverImage] : [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: site.name }],
       tags: x.tags ?? undefined,
     },
   };

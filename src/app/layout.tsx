@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Lora, Roboto } from "next/font/google";
 import { getOptions } from "@/lib/options";
 import { site } from "@/lib/site";
@@ -14,9 +14,13 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(site.url),
     title: { default: `${blogname}: Reviews for Top Biotin Hair Products`, template: `%s | ${blogname}` },
     description: blogdescription,
-    openGraph: { siteName: blogname, type: "website" },
+    applicationName: blogname,
+    openGraph: { siteName: blogname, type: "website", locale: "en_US" },
+    twitter: { card: "summary_large_image" },
   };
 }
+
+export const viewport: Viewport = { themeColor: "#f72585" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
